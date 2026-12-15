@@ -1,0 +1,3310 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "PetSalud API",
+    "description": "API RESTful de Clinica Veterinaria PetSalud con seguridad JWT y enlaces HATEOAS",
+    "contact": {
+      "name": "Equipo Backend PetSalud",
+      "email": "soporte@petsalud.cl"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Servidor local"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Recompensas",
+      "description": "Gestion de puntos de lealtad y beneficios"
+    },
+    {
+      "name": "Expedientes Medicos",
+      "description": "Gestion de historiales clinicos diagnosticos y tratamientos"
+    },
+    {
+      "name": "Usuarios",
+      "description": "Registro y gestion de usuarios de la plataforma"
+    },
+    {
+      "name": "Notificaciones",
+      "description": "Envio y consulta de notificaciones para usuarios"
+    },
+    {
+      "name": "Productos",
+      "description": "Administracion y consulta del catalogo de productos"
+    },
+    {
+      "name": "Citas",
+      "description": "Gestion y seguimiento de citas medicas veterinarias"
+    },
+    {
+      "name": "Ventas",
+      "description": "Registro y consulta de ventas de productos"
+    },
+    {
+      "name": "Autenticacion",
+      "description": "Inicio de sesion renovacion y cierre de sesion con JWT"
+    },
+    {
+      "name": "Mascotas",
+      "description": "Registro consulta y actualizacion de mascotas"
+    }
+  ],
+  "paths": {
+    "/api/usuarios/{id}": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Obtener usuario por ID",
+        "description": "Consulta perfil de usuario sin exponer contrasena. Perfiles permitidos: ADMIN, VETERINARIO o el propio CLIENTE.",
+        "operationId": "obtenerUsuarioPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usuario encontrado con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre el usuario solicitado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Usuario no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Actualizar usuario",
+        "description": "Actualiza datos de contacto del usuario. Perfiles permitidos: ADMIN o el propio usuario.",
+        "operationId": "actualizarUsuario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsuarioUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Usuario actualizado correctamente",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos para modificar este usuario",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos invalidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Eliminar usuario",
+        "description": "Elimina un usuario del sistema. Perfil permitido: ADMIN.",
+        "operationId": "eliminarUsuario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado"
+          },
+          "204": {
+            "description": "Usuario eliminado correctamente"
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN"
+          }
+        }
+      }
+    },
+    "/api/productos/{id}": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Obtener producto por ID",
+        "description": "Consulta el detalle de un producto. Perfiles permitidos: CLIENTE, VETERINARIO o ADMIN.",
+        "operationId": "obtenerProductoPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Producto no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Producto encontrado con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Actualizar producto",
+        "description": "Modifica datos o stock de un producto. Perfil permitido: ADMIN.",
+        "operationId": "actualizarProducto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Producto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Producto actualizado correctamente",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Producto no encontrado o datos invalidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Eliminar producto",
+        "description": "Elimina un producto del catalogo. Perfil permitido: ADMIN.",
+        "operationId": "eliminarProducto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado"
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN"
+          },
+          "204": {
+            "description": "Producto eliminado correctamente"
+          }
+        }
+      }
+    },
+    "/api/notificaciones/{id}/leida": {
+      "put": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Marcar notificacion como leida",
+        "description": "Actualiza el estado de lectura de una notificacion. Perfiles permitidos: CLIENTE propietario o ADMIN.",
+        "operationId": "marcarComoLeida",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado"
+          },
+          "204": {
+            "description": "Notificacion marcada como leida"
+          },
+          "403": {
+            "description": "Sin permisos sobre la notificacion"
+          }
+        }
+      }
+    },
+    "/api/mascotas/{id}": {
+      "get": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Obtener mascota por ID",
+        "description": "Consulta la ficha de una mascota. Perfiles permitidos: CLIENTE propietario, VETERINARIO o ADMIN.",
+        "operationId": "obtenerMascotaPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Mascota no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos para consultar la mascota",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Mascota encontrada con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Actualizar mascota",
+        "description": "Actualiza datos de la mascota manteniendo su propietario. Perfiles permitidos: CLIENTE propietario o ADMIN.",
+        "operationId": "actualizarMascota",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MascotaRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Sin permisos sobre la mascota",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Mascota actualizada correctamente",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos invalidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Eliminar mascota",
+        "description": "Elimina una mascota del sistema. Perfil permitido: ADMIN.",
+        "operationId": "eliminarMascota",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado"
+          },
+          "204": {
+            "description": "Mascota eliminada correctamente"
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN"
+          }
+        }
+      }
+    },
+    "/api/citas/{id}/estado": {
+      "put": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Actualizar estado de cita",
+        "description": "Actualiza el estado de una cita existente. Perfiles permitidos: VETERINARIO o ADMIN.",
+        "operationId": "actualizarEstadoCita",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cita no encontrada o estado invalido",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado para rol CLIENTE",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Estado actualizado correctamente",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas": {
+      "get": {
+        "tags": [
+          "Ventas"
+        ],
+        "summary": "Listar todas las ventas",
+        "description": "Obtiene el reporte general de ventas. Perfil permitido: ADMIN.",
+        "operationId": "listarTodasLasVentas",
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelVenta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelVenta"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado general de ventas con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelVenta"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Ventas"
+        ],
+        "summary": "Realizar venta",
+        "description": "Registra una venta verificando stock disponible de todos los productos. Perfiles permitidos: CLIENTE propietario o ADMIN.",
+        "operationId": "realizarVenta",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Venta registrada correctamente con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lista de productos vacia o usuario/producto no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre la cuenta indicada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Uno o mas productos sin stock disponible",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/registro": {
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Registrar usuario",
+        "description": "Registro publico que asigna rol CLIENTE por defecto. Acceso publico.",
+        "operationId": "registrarUsuario",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsuarioRegistroDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Datos invalidos o correo duplicado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Usuario registrado correctamente con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Listar recompensas por usuario",
+        "description": "Lista las recompensas asociadas a un usuario. Perfiles permitidos: CLIENTE propietario o ADMIN.",
+        "operationId": "listarRecompensasPorUsuario",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado de recompensas con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre el usuario indicado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelRecompensa"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Asignar recompensa",
+        "description": "Agrega puntos o beneficios a un usuario. Perfil permitido: ADMIN.",
+        "operationId": "agregarRecompensa",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Recompensa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Recompensa asignada correctamente con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Usuario no encontrado o datos invalidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Listar productos",
+        "description": "Obtiene todos los productos del catalogo. Perfiles permitidos: CLIENTE, VETERINARIO o ADMIN.",
+        "operationId": "listarProductos",
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado de productos con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Agregar producto",
+        "description": "Crea un nuevo producto en el inventario. Perfil permitido: ADMIN.",
+        "operationId": "agregarProducto",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Producto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Producto creado correctamente con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos invalidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Listar notificaciones por usuario",
+        "description": "Lista las notificaciones de un usuario. Perfiles permitidos: CLIENTE propietario o ADMIN.",
+        "operationId": "listarNotificacionesPorUsuario",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre el usuario",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado de notificaciones con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelNotificacion"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Enviar notificacion",
+        "description": "Crea una notificacion dirigida a un usuario. Perfil permitido: ADMIN.",
+        "operationId": "enviarNotificacion",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Notificacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Notificacion enviada correctamente con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Usuario no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mascotas/propietario/{propietarioId}": {
+      "get": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Listar mascotas por propietario",
+        "description": "Lista las mascotas registradas de un cliente. Perfiles permitidos: CLIENTE propietario, VETERINARIO o ADMIN.",
+        "operationId": "listarMascotasPorPropietario",
+        "parameters": [
+          {
+            "name": "propietarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelMascota"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado de mascotas con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelMascota"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre el propietario indicado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelMascota"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mascotas"
+        ],
+        "summary": "Registrar mascota",
+        "description": "Asocia una nueva mascota a un propietario. Perfiles permitidos: CLIENTE propietario o ADMIN.",
+        "operationId": "registrarMascota",
+        "parameters": [
+          {
+            "name": "propietarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MascotaRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos invalidos o propietario no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos para registrar en la cuenta indicada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Mascota registrada correctamente con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes": {
+      "get": {
+        "tags": [
+          "Expedientes Medicos"
+        ],
+        "summary": "Listar todos los expedientes",
+        "description": "Obtiene todos los registros clinicos del sistema. Perfiles permitidos: VETERINARIO o ADMIN.",
+        "operationId": "listarTodosLosRegistros",
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado de expedientes con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado para rol CLIENTE",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Expedientes Medicos"
+        ],
+        "summary": "Agregar registro medico",
+        "description": "Registra un nuevo antecedente clinico para una mascota. Perfiles permitidos: VETERINARIO o ADMIN.",
+        "operationId": "agregarRegistro",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "veterinarioId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpedienteMedicoRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Campos clinicos invalidos o mascota/veterinario no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Expediente registrado correctamente con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado para rol CLIENTE",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Listar todas las citas",
+        "description": "Obtiene el listado completo de citas registradas. Perfiles permitidos: VETERINARIO o ADMIN.",
+        "operationId": "listarTodasLasCitas",
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado para rol CLIENTE",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado de citas con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Agendar nueva cita",
+        "description": "Crea una cita medica para una mascota. Perfiles permitidos: CLIENTE propietario, VETERINARIO o ADMIN.",
+        "operationId": "agendarCita",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "query",
+            "description": "ID de la mascota",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "veterinarioId",
+            "in": "query",
+            "description": "ID del veterinario",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "fechaHora",
+            "in": "query",
+            "description": "Fecha y hora en formato ISO-8601",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "motivo",
+            "in": "query",
+            "description": "Motivo de la consulta",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parametros invalidos o mascota/veterinario no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre la mascota indicada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Cita agendada correctamente con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Horario ocupado para el veterinario seleccionado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "tags": [
+          "Autenticacion"
+        ],
+        "summary": "Renovar token de acceso",
+        "description": "Genera un nuevo access token a partir de un refresh token valido. Acceso publico.",
+        "operationId": "refreshToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Refresh token invalido expirado o revocado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Token renovado correctamente",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "Autenticacion"
+        ],
+        "summary": "Cerrar sesion",
+        "description": "Revoca el token JWT actual agregandolo a la lista negra. Requiere token Bearer.",
+        "operationId": "logout",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sesion cerrada y token revocado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticacion"
+        ],
+        "summary": "Iniciar sesion",
+        "description": "Autentica al usuario y entrega access token y refresh token JWT. Acceso publico.",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Credenciales incorrectas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Autenticacion exitosa",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Formato de credenciales invalido",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/ventas/{id}": {
+      "get": {
+        "tags": [
+          "Ventas"
+        ],
+        "summary": "Obtener venta por ID",
+        "description": "Consulta el detalle de una venta. Perfiles permitidos: CLIENTE propietario o ADMIN.",
+        "operationId": "obtenerVentaPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Venta no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Venta encontrada con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre la venta solicitada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ventas/usuario/{usuarioId}": {
+      "get": {
+        "tags": [
+          "Ventas"
+        ],
+        "summary": "Listar ventas por usuario",
+        "description": "Obtiene el historial de compras de un usuario. Perfiles permitidos: CLIENTE propietario o ADMIN.",
+        "operationId": "listarVentasPorUsuario",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelVenta"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado de ventas del usuario con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelVenta"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre el usuario indicado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelVenta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Listar usuarios",
+        "description": "Obtiene el listado completo de usuarios. Perfil permitido: ADMIN.",
+        "operationId": "listarUsuarios",
+        "responses": {
+          "200": {
+            "description": "Listado de usuarios con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recompensas/{id}": {
+      "get": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Obtener recompensa por ID",
+        "description": "Consulta el detalle de una recompensa. Perfiles permitidos: CLIENTE propietario o ADMIN.",
+        "operationId": "obtenerRecompensaPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Recompensa encontrada con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recompensa no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre la recompensa",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Recompensas"
+        ],
+        "summary": "Eliminar recompensa",
+        "description": "Elimina un registro de recompensa. Perfil permitido: ADMIN.",
+        "operationId": "eliminarRecompensa",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado"
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN"
+          },
+          "204": {
+            "description": "Recompensa eliminada correctamente"
+          }
+        }
+      }
+    },
+    "/api/productos/stock-bajo": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Listar productos con stock bajo",
+        "description": "Consulta productos cuyo stock es menor o igual al umbral indicado. Perfil permitido: ADMIN.",
+        "operationId": "listarProductosConStockBajo",
+        "parameters": [
+          {
+            "name": "cantidad",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado de productos con bajo stock",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos/categoria": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "Listar productos por categoria",
+        "description": "Filtra el catalogo por categoria. Perfiles permitidos: CLIENTE, VETERINARIO o ADMIN.",
+        "operationId": "listarProductosPorCategoria",
+        "parameters": [
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado filtrado con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelProducto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificaciones/{id}": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Obtener notificacion por ID",
+        "description": "Consulta una notificacion especifica. Perfiles permitidos: CLIENTE propietario o ADMIN.",
+        "operationId": "obtenerNotificacionPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notificacion encontrada con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Notificacion no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre la notificacion",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Eliminar notificacion",
+        "description": "Elimina una notificacion del sistema. Perfil permitido: ADMIN.",
+        "operationId": "eliminarNotificacion",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado"
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN"
+          },
+          "204": {
+            "description": "Notificacion eliminada correctamente"
+          }
+        }
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}/no-leidas": {
+      "get": {
+        "tags": [
+          "Notificaciones"
+        ],
+        "summary": "Listar notificaciones no leidas",
+        "description": "Lista las notificaciones pendientes de lectura de un usuario. Perfiles permitidos: CLIENTE propietario o ADMIN.",
+        "operationId": "listarNotificacionesNoLeidas",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre el usuario",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado de notificaciones no leidas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelNotificacion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/expedientes/{id}": {
+      "get": {
+        "tags": [
+          "Expedientes Medicos"
+        ],
+        "summary": "Obtener expediente por ID",
+        "description": "Consulta un registro clinico por su identificador. Perfiles permitidos: CLIENTE propietario, VETERINARIO o ADMIN.",
+        "operationId": "obtenerRegistroPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre el expediente solicitado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Expediente no encontrado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Expediente encontrado con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Expedientes Medicos"
+        ],
+        "summary": "Eliminar expediente",
+        "description": "Elimina un registro clinico por su ID. Perfil permitido: ADMIN.",
+        "operationId": "eliminarRegistro",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado"
+          },
+          "403": {
+            "description": "Acceso exclusivo para ADMIN"
+          },
+          "204": {
+            "description": "Expediente eliminado correctamente"
+          }
+        }
+      }
+    },
+    "/api/expedientes/mascota/{mascotaId}": {
+      "get": {
+        "tags": [
+          "Expedientes Medicos"
+        ],
+        "summary": "Listar expedientes por mascota",
+        "description": "Obtiene el historial clinico de una mascota. Perfiles permitidos: CLIENTE propietario, VETERINARIO o ADMIN.",
+        "operationId": "listarRegistrosPorMascota",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos para consultar la mascota",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Historial clinico de la mascota",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelExpedienteMedico"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/{id}": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Obtener cita por ID",
+        "description": "Consulta el detalle de una cita especifica. Perfiles permitidos: CLIENTE propietario, VETERINARIO o ADMIN.",
+        "operationId": "obtenerCitaPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Cita encontrada con enlaces HATEOAS",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos sobre la cita solicitada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cita no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Cancelar cita",
+        "description": "Marca una cita como cancelada conservando su registro. Perfiles permitidos: CLIENTE propietario, VETERINARIO o ADMIN.",
+        "operationId": "cancelarCita",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado"
+          },
+          "204": {
+            "description": "Cita cancelada correctamente"
+          },
+          "403": {
+            "description": "Sin permisos sobre la cita"
+          },
+          "404": {
+            "description": "Cita no encontrada"
+          }
+        }
+      }
+    },
+    "/api/citas/veterinario/{veterinarioId}": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Listar citas por veterinario",
+        "description": "Obtiene las citas asignadas a un veterinario. Perfiles permitidos: VETERINARIO o ADMIN.",
+        "operationId": "listarCitasPorVeterinario",
+        "parameters": [
+          {
+            "name": "veterinarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado de citas del veterinario",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado para rol CLIENTE",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/mascota/{mascotaId}": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Listar citas por mascota",
+        "description": "Obtiene las citas asociadas a una mascota. Perfiles permitidos: CLIENTE propietario, VETERINARIO o ADMIN.",
+        "operationId": "listarCitasPorMascota",
+        "parameters": [
+          {
+            "name": "mascotaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permisos para consultar la mascota",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado de citas de la mascota",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/citas/entre-fechas": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Listar citas entre fechas",
+        "description": "Consulta citas dentro de un rango horario. Perfiles permitidos: VETERINARIO o ADMIN.",
+        "operationId": "listarCitasEntreFechas",
+        "parameters": [
+          {
+            "name": "inicio",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fin",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Formato de fecha invalido",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Listado de citas en el rango indicado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acceso denegado para rol CLIENTE",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionModelEntityModelCita"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UsuarioUpdateDto": {
+        "required": [
+          "nombre"
+        ],
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          },
+          "apellido": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          },
+          "telefono": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string"
+          },
+          "direccion": {
+            "maxLength": 150,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "EntityModelUsuarioResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "apellido": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "direccion": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "CLIENTE",
+              "VETERINARIO",
+              "ADMIN"
+            ]
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Links": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Link"
+        }
+      },
+      "Producto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "categoria": {
+            "type": "string"
+          }
+        }
+      },
+      "EntityModelProducto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "MascotaRequestDto": {
+        "required": [
+          "especie",
+          "nombre"
+        ],
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          },
+          "especie": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          },
+          "raza": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "format": "date"
+          },
+          "sexo": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "EntityModelMascota": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "especie": {
+            "type": "string"
+          },
+          "raza": {
+            "type": "string"
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "format": "date"
+          },
+          "sexo": {
+            "type": "string"
+          },
+          "propietario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Mascota": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "especie": {
+            "type": "string"
+          },
+          "raza": {
+            "type": "string"
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "format": "date"
+          },
+          "sexo": {
+            "type": "string"
+          },
+          "propietario": {
+            "$ref": "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "Usuario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "apellido": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "direccion": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "CLIENTE",
+              "VETERINARIO",
+              "ADMIN"
+            ]
+          }
+        }
+      },
+      "EntityModelCita": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fechaHora": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "mascota": {
+            "$ref": "#/components/schemas/Mascota"
+          },
+          "veterinario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "EntityModelVenta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "type": "number"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "productos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Producto"
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "UsuarioRegistroDto": {
+        "required": [
+          "email",
+          "nombre",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 100,
+            "minLength": 8,
+            "type": "string"
+          },
+          "nombre": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          },
+          "apellido": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          },
+          "telefono": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string"
+          },
+          "direccion": {
+            "maxLength": 150,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "Recompensa": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "puntos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "EntityModelRecompensa": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "puntos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Notificacion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "leida": {
+            "type": "boolean"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "EntityModelNotificacion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "leida": {
+            "type": "boolean"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "ExpedienteMedicoRequestDto": {
+        "required": [
+          "descripcion",
+          "diagnostico",
+          "tratamiento"
+        ],
+        "type": "object",
+        "properties": {
+          "descripcion": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "diagnostico": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "tratamiento": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "EntityModelExpedienteMedico": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "diagnostico": {
+            "type": "string"
+          },
+          "tratamiento": {
+            "type": "string"
+          },
+          "mascota": {
+            "$ref": "#/components/schemas/Mascota"
+          },
+          "veterinario": {
+            "$ref": "#/components/schemas/Usuario"
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "RefreshTokenRequestDto": {
+        "required": [
+          "refreshToken"
+        ],
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        }
+      },
+      "LoginRequestDto": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "CollectionModelEntityModelVenta": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "ventaList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelVenta"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelUsuarioResponseDto": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "usuarioResponseDtoList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelUsuarioResponseDto"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelRecompensa": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "recompensaList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelRecompensa"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelProducto": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "productoList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelProducto"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelNotificacion": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "notificacionList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelNotificacion"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelMascota": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "mascotaList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelMascota"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelExpedienteMedico": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "expedienteMedicoList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelExpedienteMedico"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "CollectionModelEntityModelCita": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "citaList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityModelCita"
+                }
+              }
+            }
+          },
+          "_links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
+          },
+          "hreflang": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "deprecation": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "templated": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
